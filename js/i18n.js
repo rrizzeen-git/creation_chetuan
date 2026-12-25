@@ -78,6 +78,9 @@ const TEXTS = {
     "a11y.reviews": "Messages de clientes",
     "a11y.close": "Fermer la fiche",
     "a11y.newTab": "(ouvre WhatsApp)",
+    "a11y.photo": "Photo {n} sur {total}",
+    "a11y.photoPrev": "Photo précédente",
+    "a11y.photoNext": "Photo suivante",
 
     "strip.1": "Confection sur-mesure à Tanger ({days} jours)",
     "strip.2": "Livraison partout au Maroc",
@@ -265,6 +268,9 @@ const TEXTS = {
     "a11y.reviews": "رسائل الزبونات",
     "a11y.close": "إغلاق البطاقة",
     "a11y.newTab": "(يفتح واتساب)",
+    "a11y.photo": "الصورة {n} من {total}",
+    "a11y.photoPrev": "الصورة السابقة",
+    "a11y.photoNext": "الصورة التالية",
 
     "strip.1": "تفصيل حسب الطلب في طنجة ({range} {unit})",
     "strip.2": "التوصيل لجميع مدن المغرب",

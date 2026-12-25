@@ -55,6 +55,7 @@
           ...p, price, due, onSale,
           id: copies ? `${id}-${copies + 1}` : id,
           categories: [].concat(p.category || []),
+          views: [p.image].concat(p.images || []).filter((src, k, all) => src && all.indexOf(src) === k),
           off: onSale ? Math.max(1, Math.round((1 - promo / price) * 100)) : 0,
           advance: due !== null && due >= SITE.advanceThresholdMAD ? Math.round(due * SITE.advancePercent / 100) : 0
         };
@@ -187,6 +188,10 @@
         const node = document.createElement("article");
         node.className = "card";
         node.innerHTML = `<div class="card__frame">${photoHTML(p, "(min-width: 1480px) 430px, (min-width: 900px) 29vw, 46vw", true)}</div><div class="card__body"></div>`;
+        /* With a mouse, the fabric shows through as the card is hovered */
+        if (p.views[1] && window.matchMedia("(hover: hover)").matches) {
+          $("img", node).insertAdjacentHTML("afterend", `<img class="card__detail" src="${esc(p.views[1])}" width="822" height="1096" loading="lazy" decoding="async" alt="" aria-hidden="true">`);
+        }
         cards.set(p.id, node);
       }
       dressCard(cards.get(p.id), p);
@@ -427,12 +432,60 @@
     const radio = (group, value, label, checked) => `<label>
       <input type="radio" name="${group}" value="${esc(value)}"${checked ? " checked" : ""}><span>${esc(label)}</span></label>`;
 
+    /* Several photos: the main one, then the details. Always opens on the first. */
+    let views = [], view = 0;
+
+    function renderViews(photo, piece) {
+      const total = views.length;
+      const name = (i) => t("a11y.photo", { n: i + 1, total });
+      const arrow = (step, key) => `<button class="turn turn--${step < 0 ? "prev" : "next"}" type="button" tabindex="-1" data-turn="${step}" aria-label="${esc(t(key))}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 5.5 16 12l-6.5 6.5"/></svg></button>`;
+      $("img", photo).insertAdjacentHTML("afterend", views.slice(1).map((src, i) =>
+        `<img src="${esc(src)}" width="822" height="1096" decoding="async" alt="${shown(piece, "title")}${comma()}${esc(name(i + 1))}">`).join(""));
+      $$("img", photo).forEach((img) => img.classList.add("view"));
+      photo.insertAdjacentHTML("beforeend", arrow(-1, "a11y.photoPrev") + arrow(1, "a11y.photoNext")
+        + `<p class="count" aria-live="polite"><bdi dir="ltr"></bdi></p><div class="thumbs">${views.map((src, i) =>
+          `<button type="button" data-view="${i}" aria-label="${esc(name(i))}">${i ? `<img src="${esc(src)}" width="822" height="1096" decoding="async" alt="">` : photoHTML(piece, "54px", false)}</button>`).join("")}</div>`);
+      $(".thumbs img", photo).alt = "";
+      showView(0);
+    }
+
+    function showView(i) {
+      const photo = $("#sheet-photo"), all = $$(".view", photo), next = all[i];
+      view = i;
+      $(".count bdi", photo).textContent = `${i + 1} / ${views.length}`;
+      $$("[data-view]", photo).forEach((b, k) => { if (k === i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current"); });
+      const fade = () => {                          // the photo in place stays until the next one is there
+        if (view !== i || !next.isConnected) return;
+        all.forEach((img) => { img.classList.toggle("is-on", img === next); img.setAttribute("aria-hidden", String(img !== next)); });
+      };
+      if (!i || next.complete) fade();
+      else ["load", "error"].forEach((type) => next.addEventListener(type, fade, { once: true }));
+    }
+    const turn = (step) => showView((view + step + views.length) % views.length);
+
+    $("#sheet-photo").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-view], [data-turn]");
+      if (b) { if (b.dataset.view) showView(Number(b.dataset.view)); else turn(Number(b.dataset.turn)); }
+    });
+    /* Left and Right, except where they already have a use: the fields, the sizes, the two tabs */
+    document.addEventListener("keydown", (e) => {
+      const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key];
+      if (!step || views.length < 2 || !node.classList.contains("is-open") || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (e.target.closest && e.target.closest("input, textarea, [role='tablist']")) return;
+      e.preventDefault();
+      turn(I18n.rtl ? -step : step);
+      if (e.target.matches("[data-view]")) $(`[data-view="${view}"]`, node).focus();
+    });
+
     function renderPiece() {
       const { piece } = order;
       const photo = $("#sheet-photo");
       node.classList.toggle("is-idea", !piece);
+      views = piece && piece.views.length > 1 ? piece.views : [];
+      photo.classList.toggle("has-views", !!views.length);
       if (piece) {
         photo.innerHTML = photoHTML(piece, SIZES, true) + tagsHTML(piece);
+        if (views.length) renderViews(photo, piece);
         /* the small photo she has just tapped fills the frame while the large one loads */
         const small = cards.has(piece.id) && $("img", cards.get(piece.id));
         photo.style.backgroundImage = small && small.complete && small.currentSrc ? `url("${small.currentSrc}")` : "";
@@ -543,6 +596,30 @@
       target.focus();
     });
 
+    /* Swipe across the photo to turn to the next one. A finger that goes up or down scrolls, or pulls the sheet. */
+    let swipe = null;
+    const frame = $("#sheet-photo");
+    frame.addEventListener("touchstart", (e) => {
+      swipe = views.length > 1 && e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, dx: 0, on: false } : null;
+    }, { passive: true });
+    frame.addEventListener("touchmove", (e) => {
+      if (!swipe) return;
+      const dx = e.touches[0].clientX - swipe.x, dy = e.touches[0].clientY - swipe.y;
+      if (!swipe.on) {
+        if (Math.max(Math.abs(dx), Math.abs(dy)) < 6) return;
+        if (Math.abs(dx) <= Math.abs(dy)) { swipe = null; return; }
+        swipe.on = true;
+        from = null;                                // sideways: the sheet stays where it is
+      }
+      if (e.cancelable) e.preventDefault();
+      swipe.dx = dx;
+    }, { passive: false });
+    frame.addEventListener("touchend", () => {
+      if (swipe && swipe.on && Math.abs(swipe.dx) > 32) turn((swipe.dx < 0) === !I18n.rtl ? 1 : -1);
+      swipe = null;
+    });
+    frame.addEventListener("touchcancel", () => { swipe = null; });
+
     /* Phones: pull the sheet down to close it */
     let from = null, pulled = 0, slack = 0;
     const settle = () => { from = null; panel.style.transition = panel.style.transform = ""; };
@@ -551,7 +628,7 @@
       const free = !wide.matches && e.touches.length === 1 && form.scrollTop <= 0 && !e.target.closest("input, textarea, .sheet__foot");
       if (free) from = e.touches[0].clientY;
       pulled = 0;
-      slack = e.target.closest("button, a, label") ? 6 : 0;      // a tap that slips a little is still a tap
+      slack = e.target.closest("button, a, label, .has-views") ? 6 : 0;      // a tap that slips a little is still a tap
     }, { passive: true });
     panel.addEventListener("touchmove", (e) => {
       if (from === null) return;

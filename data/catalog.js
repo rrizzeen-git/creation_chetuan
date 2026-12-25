@@ -32,6 +32,9 @@
                             4. y remplacer nom-de-la-piece (deux fois) par le nom de la photo,
                                puis changer les textes, le prix et la catégorie
    REMPLACER UNE PHOTO      garder le même nom de fichier, et webp: true devient webp: false
+   PHOTOS DE DÉTAIL         images: [ … ] : la photo principale d'abord, puis les détails (dossier
+                            assets/images/details). La deuxième apparaît au survol de la carte.
+                            Facultatif : sans cette liste, la fiche montre la seule photo principale.
 
    QUATRE RÈGLES
    1. Garder la virgule en fin de ligne et les guillemets droits " " autour des textes,
@@ -124,6 +127,12 @@ const PRODUCTS = [
   {
     id: "kimono-floral-olive",
     image: "assets/images/kimono-floral-olive.jpg", webp: true,
+    images: [
+      "assets/images/kimono-floral-olive.jpg",
+      "assets/images/details/kimono-floral-detail-1.jpg",
+      "assets/images/details/kimono-floral-detail-2.jpg",
+      "assets/images/details/kimono-floral-detail-3.jpg"
+    ],
     category: "abayas",
     title_fr: "Le Kimono Fleuri",
     title_ar: "الكيمونو المزهّر",
@@ -142,6 +151,12 @@ const PRODUCTS = [
   {
     id: "abaya-noire-strass",
     image: "assets/images/abaya-noire-strass.jpg", webp: true,
+    images: [
+      "assets/images/abaya-noire-strass.jpg",
+      "assets/images/details/abaya-noire-detail-1.jpg",
+      "assets/images/details/abaya-noire-detail-2.jpg",
+      "assets/images/details/abaya-noire-detail-3.jpg"
+    ],
     category: "abayas",
     title_fr: "L'Abaya Noire",
     title_ar: "العباية السوداء",
@@ -160,6 +175,11 @@ const PRODUCTS = [
   {
     id: "ensemble-pistache",
     image: "assets/images/ensemble-pistache.jpg", webp: true,
+    images: [
+      "assets/images/ensemble-pistache.jpg",
+      "assets/images/details/ensemble-pistache-detail-1.jpg",
+      "assets/images/details/ensemble-pistache-detail-2.jpg"
+    ],
     category: "ensembles",
     title_fr: "L'Ensemble Pistache",
     title_ar: "الطقم الفستقي",
@@ -178,6 +198,12 @@ const PRODUCTS = [
   {
     id: "robe-vichy",
     image: "assets/images/robe-vichy.jpg", webp: true,
+    images: [
+      "assets/images/robe-vichy.jpg",
+      "assets/images/details/robe-vichy-detail-1.jpg",
+      "assets/images/details/robe-vichy-detail-2.jpg",
+      "assets/images/details/robe-vichy-detail-3.jpg"
+    ],
     category: "robes",
     title_fr: "La Robe Vichy",
     title_ar: "فستان الفيشي",
@@ -196,6 +222,11 @@ const PRODUCTS = [
   {
     id: "abaya-rose-strass",
     image: "assets/images/abaya-rose-strass.jpg", webp: true,
+    images: [
+      "assets/images/abaya-rose-strass.jpg",
+      "assets/images/details/abaya-rose-detail-1.jpg",
+      "assets/images/details/abaya-rose-detail-2.jpg"
+    ],
     category: "abayas",
     title_fr: "L'Abaya Rose",
     title_ar: "العباية الوردية",
@@ -214,6 +245,12 @@ const PRODUCTS = [
   {
     id: "cape-grise",
     image: "assets/images/cape-grise.jpg", webp: true,
+    images: [
+      "assets/images/cape-grise.jpg",
+      "assets/images/details/cape-grise-detail-1.jpg",
+      "assets/images/details/cape-grise-detail-2.jpg",
+      "assets/images/details/cape-grise-detail-3.jpg"
+    ],
     category: "manteaux",
     title_fr: "La Cape Grise",
     title_ar: "الكاب الرمادي",
@@ -232,6 +269,12 @@ const PRODUCTS = [
   {
     id: "kimono-leopard",
     image: "assets/images/kimono-leopard.jpg", webp: true,
+    images: [
+      "assets/images/kimono-leopard.jpg",
+      "assets/images/details/kimono-leopard-detail-1.jpg",
+      "assets/images/details/kimono-leopard-detail-2.jpg",
+      "assets/images/details/kimono-leopard-detail-3.jpg"
+    ],
     category: "abayas",
     title_fr: "Le Kimono Léopard",
     title_ar: "كيمونو بنقشة النمر",
@@ -250,6 +293,11 @@ const PRODUCTS = [
   {
     id: "abaya-blanche-strass",
     image: "assets/images/abaya-blanche-strass.jpg", webp: true,
+    images: [
+      "assets/images/abaya-blanche-strass.jpg",
+      "assets/images/details/abaya-blanche-detail-1.jpg",
+      "assets/images/details/abaya-blanche-detail-2.jpg"
+    ],
     category: "abayas",
     title_fr: "L'Abaya Blanche",
     title_ar: "العباية البيضاء",
@@ -268,6 +316,11 @@ const PRODUCTS = [
   {
     id: "veste-rose",
     image: "assets/images/veste-rose.jpg", webp: true,
+    images: [
+      "assets/images/veste-rose.jpg",
+      "assets/images/details/veste-rose-detail-1.jpg",
+      "assets/images/details/veste-rose-detail-2.jpg"
+    ],
     category: "manteaux",
     title_fr: "La Veste Rose",
     title_ar: "الجاكيت الوردي",
@@ -286,6 +339,12 @@ const PRODUCTS = [
   {
     id: "manteau-noir-fourrure",
     image: "assets/images/manteau-noir-fourrure.jpg", webp: true,
+    images: [
+      "assets/images/manteau-noir-fourrure.jpg",
+      "assets/images/details/manteau-noir-detail-1.jpg",
+      "assets/images/details/manteau-noir-detail-2.jpg",
+      "assets/images/details/manteau-noir-detail-3.jpg"
+    ],
     category: "manteaux",
     title_fr: "Le Manteau Noir",
     title_ar: "المعطف الأسود",
